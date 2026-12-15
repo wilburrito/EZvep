@@ -210,9 +210,11 @@ const GoogleReviews = ({ title, content, id, t }: GoogleReviewsProps) => {
                 <Carousel 
                   ref={carouselRef}
                   dots={false}
-                  slidesToShow={3}
+                  // Never ask for more slides than we have reviews: with fewer
+                  // reviews than slidesToShow, slick squashes and repeats cards.
+                  slidesToShow={Math.min(3, reviews.length)}
                   autoplay={false}
-                  infinite={true}
+                  infinite={reviews.length > 3}
                   slidesToScroll={1}
                   centerPadding="0px"
                   className="full-width-carousel"
@@ -220,8 +222,9 @@ const GoogleReviews = ({ title, content, id, t }: GoogleReviewsProps) => {
                     {
                       breakpoint: 1400,
                       settings: {
-                        slidesToShow: 2,
+                        slidesToShow: Math.min(2, reviews.length),
                         slidesToScroll: 1,
+                        infinite: reviews.length > 2,
                       },
                     },
                     {
@@ -229,6 +232,7 @@ const GoogleReviews = ({ title, content, id, t }: GoogleReviewsProps) => {
                       settings: {
                         slidesToShow: 1,
                         slidesToScroll: 1,
+                        infinite: reviews.length > 1,
                       },
                     },
                   ]}

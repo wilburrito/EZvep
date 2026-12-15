@@ -115,6 +115,10 @@ module.exports = async (req, res) => {
         name: "EZVEP",
         averageRating: 4.8,
         totalReviews: 5,
+        // Why Google gave no reviews (no API key in this; safe to expose)
+        fallback: true,
+        googleStatus: placesResponse.data.status,
+        googleError: placesResponse.data.error_message || null,
         reviews: [
           {
             author_name: "Nikki Lee",
@@ -213,6 +217,9 @@ module.exports = async (req, res) => {
       name: "EZVEP",
       averageRating: 4.8,
       totalReviews: 5,
+      // Why the call failed (message only; never the request config, which holds the key)
+      fallback: true,
+      googleError: (error && (error.code || error.message)) || "unknown",
       reviews: [
         {
           author_name: "Nikki Lee",

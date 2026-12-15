@@ -1,5 +1,30 @@
 const axios = require('axios');
 
+// EZVEP's Google Business Profile ("Seeq PTE. LTD"), identified by its Maps CID,
+// which stays the same even when the Place ID changes.
+const PROFILE_CID = '14372369417899989430';
+const PROFILE_SEARCHES = ['Seeq PTE. LTD', 'Seeq Pte Ltd Singapore', 'EZVEP Singapore'];
+
+async function findPlaceIdByCid(apiKey) {
+  for (const input of PROFILE_SEARCHES) {
+    try {
+      const r = await axios.get('https://maps.googleapis.com/maps/api/place/findplacefromtext/json', {
+        params: { input, inputtype: 'textquery', fields: 'place_id', key: apiKey }
+      });
+      for (const c of (r.data.candidates || [])) {
+        const d = await axios.get('https://maps.googleapis.com/maps/api/place/details/json', {
+          params: { place_id: c.place_id, fields: 'url', key: apiKey }
+        });
+        const url = (d.data.result && d.data.result.url) || '';
+        if (url.includes(`cid=${PROFILE_CID}`)) return c.place_id;
+      }
+    } catch (err) {
+      console.log('⚠️ Place ID lookup failed:', err.code || err.message);
+    }
+  }
+  return null;
+}
+
 // Google Reviews API endpoint - Vercel serverless function
 module.exports = async (req, res) => {
   // Set CORS headers for browser requests
@@ -17,7 +42,8 @@ module.exports = async (req, res) => {
 
   try {
     // Get the Place ID from request query or use default
-    const placeId = req.query.placeId || process.env.GOOGLE_PLACE_ID || 'ChIJ88pp-7EZtE0RttmdZtbpdMc';
+    let placeId = req.query.placeId || process.env.GOOGLE_PLACE_ID || 'ChIJ88pp-7EZtE0RttmdZtbpdMc';
+    let resolvedPlaceId = null;
     console.log(`🔍 Using Place ID: ${placeId}`);
     
     // Google Places API key (stored in Vercel environment variables)
@@ -62,9 +88,9 @@ module.exports = async (req, res) => {
     console.log('🌐 Making request to Google Places API...');
     
     // First make a request to get all available reviews
-    const placesResponse = await axios.get('https://maps.googleapis.com/maps/api/place/details/json', {
+    const getDetails = (id) => axios.get('https://maps.googleapis.com/maps/api/place/details/json', {
       params: {
-        place_id: placeId,
+        place_id: id,
         key: apiKey,
         // Explicitly request fields needed for the enhanced UI
         fields: 'reviews(author_name,rating,text,time,profile_photo_url),rating,user_ratings_total,name',
@@ -74,6 +100,20 @@ module.exports = async (req, res) => {
         language: 'en'  // Force English reviews for consistency
       }
     });
+    let placesResponse = await getDetails(placeId);
+
+    // Place IDs can change (e.g. after a Business Profile edit such as hiding
+    // the address). If Google says the saved ID is gone, look the business up
+    // by name and keep only the result whose Maps CID matches our profile.
+    if (['NOT_FOUND', 'INVALID_REQUEST'].includes(placesResponse.data.status)) {
+      const healed = await findPlaceIdByCid(apiKey);
+      if (healed) {
+        console.log(`🔁 Saved Place ID is stale; using ${healed}`);
+        placeId = healed;
+        resolvedPlaceId = healed;
+        placesResponse = await getDetails(placeId);
+      }
+    }
     
     // If we didn't get enough reviews, try another request with different parameters
     let additionalReviews = [];
@@ -118,6 +158,7 @@ module.exports = async (req, res) => {
         // Why Google gave no reviews (no API key in this; safe to expose)
         fallback: true,
         googleStatus: placesResponse.data.status,
+        resolvedPlaceId,
         googleError: placesResponse.data.error_message || null,
         reviews: [
           {
@@ -202,6 +243,7 @@ module.exports = async (req, res) => {
       
       return res.status(200).json({
         name: result.name || 'EZVEP',
+        resolvedPlaceId,
         averageRating: result.rating || 0,
         totalReviews: result.user_ratings_total || processedReviews.length,
         reviews: processedReviews

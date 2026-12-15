@@ -192,6 +192,8 @@ const Footer = ({ t }: { t: TFunction }) => {
           </Row>
           <Row justify="center" style={{ padding: "1.5rem 0 2rem", textAlign: "center", fontSize: "13px", opacity: 0.8 }}>
             <Col span={24}>
+              <a href="/guides/">VEP guides for Singapore drivers</a>
+              <br />
               EZVEP is a brand of Seeq Pte. Ltd. (UEN 202513537C), Singapore.
               <br />
               EZVEP is an independent agent and is not affiliated with JPJ or any government. Official VEP website: <a href="https://vep.jpj.gov.my" target="_blank" rel="noopener noreferrer">vep.jpj.gov.my</a>

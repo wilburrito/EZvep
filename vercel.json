@@ -25,6 +25,14 @@
       }
     },
     {
+      "src": "/guides/?",
+      "dest": "/guides/index.html"
+    },
+    {
+      "src": "/guides/([a-z0-9-]+)/?",
+      "dest": "/guides/$1/index.html"
+    },
+    {
       "handle": "filesystem"
     },
     {

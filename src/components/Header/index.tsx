@@ -101,6 +101,7 @@ const Header = ({ t }: { t: TFunction }) => {
             <div style={{ display: "flex", alignItems: "center", cursor: "pointer" }}>
               <SvgIcon
                 src="EZVEP_By_Seeq_Blue_Logo_NoBG.svg"
+                alt="EZVEP by Seeq"
                 width="130px"
                 height="52px"
               />

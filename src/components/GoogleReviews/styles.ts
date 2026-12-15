@@ -6,7 +6,7 @@ interface SectionProps {
   border?: boolean;
 }
 
-export const ReviewsTitle = styled.h1`
+export const ReviewsTitle = styled.h2`
   color: #18216d;
   text-align: center;
   font-size: 2.5rem;

@@ -43,7 +43,7 @@ const Footer = ({ t }: { t: TFunction }) => {
         target="_blank"
         rel="noopener noreferrer"
         key={src}
-        aria-label={src}
+        aria-label={src.replace(/\.svg$/, "")}
       >
         <SvgIcon src={src} width="25px" height="25px" />
       </a>

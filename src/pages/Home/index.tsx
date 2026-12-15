@@ -1,4 +1,4 @@
-import { useEffect, lazy } from "react";
+import { lazy } from "react";
 import { Helmet } from "react-helmet";
 import IntroContent from "../../content/IntroContent.json";
 import MiddleBlockContent from "../../content/MiddleBlockContent.json";
@@ -20,26 +20,10 @@ const Contact = PureContact;
 const Home = () => {
   const { t } = useTranslation();
 
-  useEffect(() => {
-    const gtagScript = document.createElement("script");
-    gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-JB7SHJ56FT";
-    gtagScript.async = true;
-    document.head.appendChild(gtagScript);
-
-    const inlineScript = document.createElement("script");
-    inlineScript.innerHTML = `
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-JB7SHJ56FT');
-    `;
-    document.head.appendChild(inlineScript);
-  }, []);
-
   return (
     <>
     <Helmet>
-      {/* <meta name="google-site-verification" content="Gl2Rv_aKOdbwSfnI58EceXAOkBaWfQG3GetZh_T6wH8" /> */}
+      <link rel="canonical" href="https://www.ezvep.com/" />
     </Helmet>
     <Container>
       <ScrollToTop />
@@ -47,7 +31,9 @@ const Home = () => {
         direction="right"
         title={IntroContent.title}
         content={IntroContent.text}
-        icon="CAR.svg"
+        icon="hero-car.webp"
+        imageAlt="Singapore car ready to drive into Malaysia with a VEP"
+        titleAs="h1"
         id="intro"
         imageDescription="Picture of our customer with their VEP RFID on their headlights"
         t={t}

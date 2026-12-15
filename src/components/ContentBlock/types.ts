@@ -20,6 +20,8 @@ export interface ContentBlockProps {
   )[];
   t: TFunction;
   id: string;
+  titleAs?: "h1" | "h2" | "h6";
+  imageAlt?: string;
   direction: "left" | "right";
   imageDescription?: string;
   oldPrice?: number;

@@ -1,6 +1,6 @@
 import { SvgIconProps } from "../types";
 
-export const SvgIcon = ({ src, width, height }: SvgIconProps) => {
+export const SvgIcon = ({ src, width, height, alt }: SvgIconProps) => {
   // For Create React App, we need to use process.env.PUBLIC_URL to access assets
   let imgPath;
   try {
@@ -14,7 +14,7 @@ export const SvgIcon = ({ src, width, height }: SvgIconProps) => {
   return (
     <img 
       src={imgPath} 
-      alt={src} 
+      alt={alt ?? ""} 
       width={width} 
       height={height} 
       onError={(e) => {

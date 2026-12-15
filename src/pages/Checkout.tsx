@@ -129,7 +129,8 @@ const CheckoutPage = () => {
     <>
       <Helmet>
         <title>Checkout - EZVEP</title>
-        <meta name="description" content="Complete your event planning purchase" />
+        <meta name="robots" content="noindex" />
+        <meta name="description" content="Complete your EZVEP VEP service payment" />
       </Helmet>
       <div className="checkout-container">
         <div className="checkout-card">

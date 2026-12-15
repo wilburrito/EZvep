@@ -10,6 +10,7 @@ const PaymentCancel = () => {
     <>
       <Helmet>
         <title>Payment Cancelled - EZVEP</title>
+        <meta name="robots" content="noindex" />
         <meta name="description" content="Your payment was cancelled" />
       </Helmet>
       <div className="payment-cancel-container">
